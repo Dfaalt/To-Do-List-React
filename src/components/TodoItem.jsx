@@ -10,6 +10,7 @@ const TodoItem = ({ todo }) => {
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(todo.title);
+  const [dateMode, setDateMode] = useState("text");
 
   // state untuk edit difficulty & due date
   const [editDifficulty, setEditDifficulty] = useState(
@@ -70,27 +71,37 @@ const TodoItem = ({ todo }) => {
       {editing ? (
         <div className="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
           {/* Title */}
-          <input
-            className="form-control"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") save(); // Enter = Save
-              if (e.key === "Escape") setEditing(false); // Escape = Cancel
-            }}
-            autoFocus
-            placeholder="Edit title"
-          />
+          <div className="input-group">
+            <span className="input-group-text">
+              <i className="bi bi-pencil-square"></i>
+            </span>
+            <input
+              className="form-control"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") save(); // Enter = Save
+                if (e.key === "Escape") setEditing(false); // Escape = Cancel
+              }}
+              autoFocus
+              placeholder="Edit title"
+            />
+          </div>
 
           {/* Due Date */}
-          <div className="input-group" style={{ width: 180 }}>
+          <div className="input-group" style={{ width: 170 }}>
             <span className="input-group-text">
               <i className="bi bi-calendar-event"></i>
             </span>
             <input
-              type="date"
+              type={dateMode}
+              placeholder="dd/mm/yyyy"
               className="form-control"
               value={editDueDate}
+              onFocus={() => setDateMode("date")}
+              onBlur={() => {
+                if (!editDueDate) setDateMode("text"); // kalau masih kosong, balik lagi ke "text"
+              }}
               onChange={(e) => setEditDueDate(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") save(); // Enter = Save
@@ -100,7 +111,7 @@ const TodoItem = ({ todo }) => {
           </div>
 
           {/* Difficulty */}
-          <div className="input-group" style={{ width: 160 }}>
+          <div className="input-group" style={{ width: 170 }}>
             <span className="input-group-text">
               <i className="bi bi-flag"></i>
             </span>
@@ -146,7 +157,7 @@ const TodoItem = ({ todo }) => {
               <span
                 className={
                   todo.completed
-                    ? "text-decoration-line-through opacity-75"
+                    ? "text-decoration-line-through opacity-50"
                     : ""
                 }
               >
@@ -164,7 +175,7 @@ const TodoItem = ({ todo }) => {
                   : isOverdue
                   ? "text-bg-danger"
                   : isDueToday
-                  ? "text-bg-warning text-dark"
+                  ? "text-bg-warning"
                   : "text-bg-info"
               }`}
             >
@@ -176,7 +187,11 @@ const TodoItem = ({ todo }) => {
                     : ""
                 }
               >
-                {todo.dueDate}
+                {new Date(todo.dueDate).toLocaleDateString("id-ID", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })}
                 {isOverdue ? " • Overdue" : isDueToday ? " • Today" : ""}
               </span>
             </span>
